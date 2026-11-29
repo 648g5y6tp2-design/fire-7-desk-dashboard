@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0e13">
+<title>Fire 7 Desk Dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #0a0e13;
+    color: #f4f7fa;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: #ffd166; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    height: 52px;
+    padding: 0 20px;
+    border-bottom: 1px solid #232c36;
+    overflow: hidden;
+  }
+  .topbar .left { float: left; line-height: 52px; font-size: 15px; letter-spacing: 2px; color: #9fb0c0; font-weight: bold; }
+  .topbar .left b { color: #f4f7fa; }
+  .topbar .right { float: right; line-height: 52px; font-size: 15px; color: #9fb0c0; }
+  .topbar .right b { color: #ffd166; font-weight: bold; }
+
+  /* progress bar */
+  .progress-wrap { height: 4px; background: #1a222c; }
+  .progress-bar { height: 4px; width: 0%; background: #ffd166; }
+
+  /* ---------- Panels ---------- */
+  .stage { position: relative; width: 100%; }
+  .panel {
+    display: none;
+    width: 100%;
+    text-align: center;
+    padding: 28px 24px 12px 24px;
+  }
+  .panel.active { display: block; }
+  .panel-label {
+    font-size: 16px; letter-spacing: 4px; color: #9fb0c0; font-weight: bold;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .panel-label .dotsep { color: #ffd166; }
+
+  /* Clock panel */
+  .clock-time {
+    font-size: 150px; line-height: 1.05; font-weight: 200; letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-time .ampm { font-size: 52px; font-weight: 300; color: #ffd166; letter-spacing: 0; }
+  .clock-date { font-size: 38px; font-weight: 300; color: #dbe6f0; margin-top: 6px; }
+  .clock-sub { font-size: 20px; color: #9fb0c0; margin-top: 14px; }
+  .clock-sub b { color: #f4f7fa; }
+
+  /* Weather panel */
+  .wx-main { overflow: hidden; max-width: 860px; margin: 0 auto; }
+  .wx-temp { float: left; width: 46%; text-align: right; padding-right: 28px; }
+  .wx-temp .big { font-size: 132px; line-height: 1; font-weight: 200; }
+  .wx-temp .cond { font-size: 30px; color: #ffd166; margin-top: 8px; font-weight: 300; }
+  .wx-details { float: left; width: 54%; text-align: left; padding-top: 14px; }
+  .wx-row { font-size: 24px; color: #dbe6f0; padding: 7px 0; border-bottom: 1px solid #1e2833; }
+  .wx-row span { color: #9fb0c0; display: inline-block; width: 138px; font-size: 19px; letter-spacing: 1px; }
+  .wx-row:last-child { border-bottom: none; }
+  .wx-forecast { clear: both; max-width: 860px; margin: 22px auto 0 auto; overflow: hidden; }
+  .wx-day { float: left; width: 25%; padding: 10px 6px; border-top: 2px solid #232c36; }
+  .wx-day .dname { font-size: 18px; letter-spacing: 2px; color: #9fb0c0; font-weight: bold; }
+  .wx-day .dtemps { font-size: 27px; margin-top: 6px; }
+  .wx-day .dtemps .lo { color: #8fa6bb; }
+  .wx-day .dcond { font-size: 16px; color: #c8d6e2; margin-top: 4px; }
+  .wx-status { font-size: 16px; color: #71869a; margin-top: 14px; }
+
+  /* BIO panel */
+  .bio-title { font-size: 54px; font-weight: 600; line-height: 1.15; }
+  .bio-countdown { font-size: 34px; color: #ffd166; margin-top: 10px; font-weight: 300; }
+  .bio-countdown b { font-weight: 700; }
+  .bio-items { max-width: 720px; margin: 20px auto 0 auto; text-align: left; }
+  .bio-item {
+    font-size: 26px; padding: 11px 16px; margin-bottom: 10px;
+    background: #121a23; border: 1px solid #232c36; border-radius: 10px;
+  }
+  .bio-item .tag {
+    display: inline-block; font-size: 15px; letter-spacing: 1px; font-weight: bold;
+    color: #0a0e13; background: #ffd166; border-radius: 5px; padding: 3px 9px;
+    margin-right: 12px; vertical-align: middle;
+  }
+  .bio-item .tag.exam { background: #ff7a59; }
+  .bio-item .tag.talk { background: #7bd3a8; }
+  .bio-next { font-size: 19px; color: #9fb0c0; margin-top: 16px; }
+  .bio-next b { color: #dbe6f0; }
+
+  /* ---------- Bottom bar ---------- */
+  .bottombar {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 10px 20px 14px 20px;
+    overflow: hidden;
+  }
+  .dots { float: left; }
+  .dotbtn {
+    display: inline-block; width: 44px; height: 44px; line-height: 44px;
+    text-align: center; cursor: pointer; background: none; border: none; padding: 0;
+  }
+  .dotbtn .pip {
+    display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+    background: #39485a; vertical-align: middle;
+  }
+  .dotbtn.on .pip { background: #ffd166; }
+  .dotbtn .lbl { position: absolute; left: -9999px; }
+  .ai-links { float: right; }
+  .ai-links a {
+    display: inline-block; min-height: 44px; line-height: 44px;
+    padding: 0 16px; margin-left: 10px;
+    border: 1px solid #39485a; border-radius: 8px;
+    color: #f4f7fa; text-decoration: none; font-size: 17px; font-weight: bold;
+    background: #121a23;
+  }
+  .ai-links a:active { background: #1e2833; }
+  .ai-links .fsbtn {
+    display: inline-block; min-height: 44px; line-height: 44px;
+    padding: 0 16px; margin-left: 10px; cursor: pointer;
+    border: 1px solid #39485a; border-radius: 8px;
+    color: #ffd166; font-size: 17px; font-weight: bold;
+    background: #121a23; font-family: inherit;
+  }
+  .ai-links .fsbtn:active { background: #1e2833; }
+
+  /* ---------- Smaller heights / portrait phones ---------- */
+  @media (max-height: 500px) {
+    .clock-time { font-size: 104px; }
+    .clock-time .ampm { font-size: 38px; }
+    .clock-date { font-size: 28px; }
+    .wx-temp .big { font-size: 92px; }
+    .bio-title { font-size: 40px; }
+    .panel { padding-top: 16px; }
+  }
+  @media (max-width: 640px) {
+    .clock-time { font-size: 84px; }
+    .clock-time .ampm { font-size: 30px; }
+    .clock-date { font-size: 26px; }
+    .wx-temp, .wx-details { float: none; width: 100%; text-align: center; padding-right: 0; }
+    .wx-row span { width: 110px; text-align: right; padding-right: 10px; }
+    .wx-day { width: 50%; }
+    .bio-title { font-size: 36px; }
+    .bio-item { font-size: 21px; }
+    .topbar .left { font-size: 12px; letter-spacing: 1px; }
+    .topbar .right { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="left"><b>DESK</b> &nbsp;·&nbsp; EAGLE MOUNTAIN, UT 84005</div>
+  <div class="right">Next BIO due: <b id="topNext">—</b></div>
+</div>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="stage" id="stage">
+
+  <!-- 1 · CLOCK -->
+  <div class="panel active" id="panel-clock">
+    <div class="panel-label">Time <span class="dotsep">·</span> Eagle Mountain</div>
+    <div class="clock-time"><span id="clockTime">--:--</span> <span class="ampm" id="clockAmpm"></span></div>
+    <div class="clock-date" id="clockDate">Loading…</div>
+    <div class="clock-sub" id="clockSub"></div>
+  </div>
+
+  <!-- 2 · WEATHER -->
+  <div class="panel" id="panel-weather">
+    <div class="panel-label">Weather <span class="dotsep">·</span> Eagle Mountain, 84005</div>
+    <div class="wx-main">
+      <div class="wx-temp">
+        <div class="big" id="wxTemp">--°</div>
+        <div class="cond" id="wxCond">Loading weather…</div>
+      </div>
+      <div class="wx-details">
+        <div class="wx-row"><span>FEELS LIKE</span><b id="wxFeels">—</b></div>
+        <div class="wx-row"><span>TODAY</span><b id="wxHiLo">—</b></div>
+        <div class="wx-row"><span>HUMIDITY</span><b id="wxHum">—</b></div>
+        <div class="wx-row"><span>WIND</span><b id="wxWind">—</b></div>
+      </div>
+    </div>
+    <div class="wx-forecast" id="wxForecast"></div>
+    <div class="wx-status" id="wxStatus"></div>
+  </div>
+
+  <!-- 3 · BIO 160 -->
+  <div class="panel" id="panel-bio">
+    <div class="panel-label">BIO 160 <span class="dotsep">·</span> Next Due</div>
+    <div class="bio-title" id="bioTitle">Loading…</div>
+    <div class="bio-countdown" id="bioCountdown"></div>
+    <div class="bio-items" id="bioItems"></div>
+    <div class="bio-next" id="bioNext"></div>
+  </div>
+
+</div>
+
+<div class="bottombar">
+  <div class="dots">
+    <button class="dotbtn on" id="dot0" onclick="showPanel(0,true)"><span class="pip"></span><span class="lbl">Clock</span></button>
+    <button class="dotbtn" id="dot1" onclick="showPanel(1,true)"><span class="pip"></span><span class="lbl">Weather</span></button>
+    <button class="dotbtn" id="dot2" onclick="showPanel(2,true)"><span class="pip"></span><span class="lbl">BIO 160</span></button>
+  </div>
+  <div class="ai-links">
+    <button class="fsbtn" id="fsBtn" onclick="goFullscreen()">Full screen</button>
+    <a href="https://muse.ai" target="_blank" rel="noopener">Ask Muse</a>
+    <a href="https://claude.ai" target="_blank" rel="noopener">Ask Claude</a>
+  </div>
+</div>
+
+<script type="text/javascript">
+/* ============================================================
+   Fire 7 Desk Dashboard — plain ES5 for Fire OS 5 / Android 5.1
+   Rotation: 25s per panel · Weather: 3 sources with fallback, 15 min
+   Full page reload: every 5 min (picks up published edits),
+   deferred while full screen is active
+   ============================================================ */
+var ROTATE_MS = 25000;
+var RELOAD_MS = 5 * 60 * 1000;
+var WEATHER_MS = 15 * 60 * 1000;
+var LAT = 40.314, LON = -112.007;
+
+var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var DAYS_S = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MONTHS_S = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function el(id) { return document.getElementById(id); }
+
+/* ---------------- BIO160IN deadlines (all 11:59 PM local) ---------------- */
+var BIO = [
+  { date: new Date(2026, 11, 1, 23, 59, 0), title: "Module 11",
+    items: [ ["DUE", "Assignment 11"], ["DUE", "Quiz 11"], ["DUE", "ECG Quiz"] ] },
+  { date: new Date(2026, 11, 4, 23, 59, 0), title: "Module 12 + Discussion #3",
+    items: [ ["DUE", "Assignment 12"], ["DUE", "Quiz 12"], ["REPLIES", "Discussion #3 replies"] ] },
+  { date: new Date(2026, 11, 7, 23, 59, 0), title: "Exam 3",
+    items: [ ["EXAM", "Exam 3 — covers Modules 9–12"] ] },
+  { date: new Date(2026, 11, 10, 23, 59, 0), title: "Module 13",
+    items: [ ["DUE", "Assignment 13"], ["DUE", "Quiz 13"] ] },
+  { date: new Date(2026, 11, 13, 23, 59, 0), title: "Module 14",
+    items: [ ["DUE", "Assignment 14"], ["DUE", "Quiz 14"] ] },
+  { date: new Date(2026, 11, 17, 23, 59, 0), title: "Module 15 + Discussion #4",
+    items: [ ["DUE", "Assignment 15"], ["DUE", "Quiz 15"], ["REPLIES", "Discussion #4"], ["EXTRA", "Course evaluation extra credit closes"] ] }
+];
+
+function fmtDue(d) {
+  return DAYS_S[d.getDay()] + ", " + MONTHS_S[d.getMonth()] + " " + d.getDate() + " · 11:59 PM";
+}
+function findNextBio(now) {
+  for (var i = 0; i < BIO.length; i++) {
+    if (BIO[i].date.getTime() > now.getTime()) return i;
+  }
+  return -1;
+}
+function countdownText(ms) {
+  var totalMin = Math.floor(ms / 60000);
+  var d = Math.floor(totalMin / 1440);
+  var h = Math.floor((totalMin - d * 1440) / 60);
+  var m = totalMin - d * 1440 - h * 60;
+  if (d > 0) return "in <b>" + d + "d " + h + "h " + m + "m</b>";
+  if (h > 0) return "in <b>" + h + "h " + m + "m</b>";
+  return "in <b>" + m + " minutes</b>";
+}
+function renderBio() {
+  var now = new Date();
+  var idx = findNextBio(now);
+  if (idx === -1) {
+    el("bioTitle").innerHTML = "All caught up";
+    el("bioCountdown").innerHTML = "";
+    el("bioItems").innerHTML = '<div class="bio-item">Every BIO160IN deadline on the list has passed.</div>';
+    el("bioNext").innerHTML = "";
+    el("topNext").innerHTML = "Done";
+    return;
+  }
+  var g = BIO[idx];
+  el("bioTitle").innerHTML = g.title;
+  el("bioCountdown").innerHTML = "Due " + fmtDue(g.date) + " — " + countdownText(g.date.getTime() - now.getTime());
+  el("topNext").innerHTML = g.title + " · " + MONTHS_S[g.date.getMonth()] + " " + g.date.getDate();
+
+  var html = "";
+  for (var i = 0; i < g.items.length; i++) {
+    var tag = g.items[i][0];
+    var cls = tag === "EXAM" ? "tag exam" : (tag === "REPLIES" || tag === "EXTRA" ? "tag talk" : "tag");
+    html += '<div class="bio-item"><span class="' + cls + '">' + tag + '</span>' + g.items[i][1] + '</div>';
+  }
+  el("bioItems").innerHTML = html;
+
+  if (idx + 1 < BIO.length) {
+    var n = BIO[idx + 1];
+    el("bioNext").innerHTML = "After that: <b>" + n.title + "</b> — " + fmtDue(n.date);
+  } else {
+    el("bioNext").innerHTML = "This is the last deadline on the list.";
+  }
+  /* Clock panel sub-line points at the same deadline */
+  el("clockSub").innerHTML = "Next BIO due: <b>" + g.title + "</b> · " + MONTHS_S[g.date.getMonth()] + " " + g.date.getDate() + ", 11:59 PM";
+}
+
+/* ---------------- Clock ---------------- */
+function tickClock() {
+  var now = new Date();
+  var h = now.getHours();
+  var ampm = h >= 12 ? "PM" : "AM";
+  var h12 = h % 12; if (h12 === 0) h12 = 12;
+  el("clockTime").innerHTML = h12 + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+  el("clockAmpm").innerHTML = ampm;
+  el("clockDate").innerHTML = DAYS[now.getDay()] + ", " + MONTHS[now.getMonth()] + " " + now.getDate() + ", " + now.getFullYear();
+}
+
+/* ---------------- Weather ----------------
+   Three independent sources, tried in order until one answers:
+   Open-Meteo -> National Weather Service (weather.gov) -> wttr.in.
+   The Fire 7's old WebView fails some modern HTTPS handshakes, so a
+   single source is not enough. A failed round retries in 60s;
+   a good round refreshes every 15 min. Last good data stays on
+   screen if a later round fails. */
+function xhrGet(url, timeoutMs, ok, fail) {
+  var done = false;
+  function succeed(txt) { if (!done) { done = true; ok(txt); } }
+  function failOnce(why) { if (!done) { done = true; fail(why); } }
+  var xhr;
+  try { xhr = new XMLHttpRequest(); } catch (e) { failOnce("no-xhr"); return; }
+  try {
+    xhr.open("GET", url, true);
+    try { xhr.timeout = timeoutMs; } catch (e2) {}
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200) {
+        succeed(xhr.responseText);
+      } else if (xhr.status === 0) {
+        failOnce("network"); /* connection / TLS / CORS failure */
+      } else {
+        failOnce("http-" + xhr.status);
+      }
+    };
+    xhr.onerror = function () { failOnce("network"); };
+    xhr.ontimeout = function () { failOnce("timeout"); };
+    xhr.send();
+  } catch (e3) { failOnce("send"); }
+}
+function wxStamp(source) {
+  var now = new Date();
+  var h = now.getHours(); var ap = h >= 12 ? "PM" : "AM"; var h12 = h % 12; if (h12 === 0) h12 = 12;
+  return "Updated " + h12 + ":" + pad(now.getMinutes()) + " " + ap + " · " + source;
+}
+function wxRender(m) {
+  el("wxTemp").innerHTML = m.temp + "°";
+  el("wxCond").innerHTML = m.cond;
+  el("wxFeels").innerHTML = (m.feels === null ? "—" : m.feels + "°F");
+  el("wxHum").innerHTML = (m.hum === null ? "—" : m.hum + "%");
+  el("wxWind").innerHTML = (m.wind === null ? "—" : m.wind);
+  el("wxHiLo").innerHTML = (m.hi === null ? "—" : m.hi + "° / " + m.lo + "°");
+  var html = "";
+  for (var i = 0; i < m.days.length && i < 4; i++) {
+    var d = m.days[i];
+    html += '<div class="wx-day"><div class="dname">' + d.name.toUpperCase() + '</div>' +
+      '<div class="dtemps">' + d.hi + '° <span class="lo">' + d.lo + '°</span></div>' +
+      '<div class="dcond">' + d.cond + '</div></div>';
+  }
+  el("wxForecast").innerHTML = html;
+  el("wxStatus").innerHTML = wxStamp(m.source);
+}
+function wxText(code) {
+  if (code === 0) return "Clear";
+  if (code === 1) return "Mostly clear";
+  if (code === 2) return "Partly cloudy";
+  if (code === 3) return "Overcast";
+  if (code === 45 || code === 48) return "Fog";
+  if (code === 51 || code === 53 || code === 55) return "Drizzle";
+  if (code === 56 || code === 57) return "Freezing drizzle";
+  if (code === 61) return "Light rain";
+  if (code === 63) return "Rain";
+  if (code === 65) return "Heavy rain";
+  if (code === 66 || code === 67) return "Freezing rain";
+  if (code === 71) return "Light snow";
+  if (code === 73) return "Snow";
+  if (code === 75) return "Heavy snow";
+  if (code === 77) return "Snow grains";
+  if (code === 80) return "Light showers";
+  if (code === 81) return "Showers";
+  if (code === 82) return "Heavy showers";
+  if (code === 85 || code === 86) return "Snow showers";
+  if (code === 95) return "Thunderstorm";
+  if (code === 96 || code === 99) return "Thunderstorm, hail";
+  return "—";
+}
+function wxFromOpenMeteo(ok, fail) {
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver&forecast_days=4";
+  xhrGet(url, 12000, function (txt) {
+    try {
+      var d = JSON.parse(txt);
+      var c = d.current;
+      var m = {
+        temp: Math.round(c.temperature_2m), cond: wxText(c.weather_code),
+        feels: Math.round(c.apparent_temperature), hum: Math.round(c.relative_humidity_2m),
+        wind: Math.round(c.wind_speed_10m) + " mph",
+        hi: null, lo: null, days: [], source: "Open-Meteo"
+      };
+      if (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_max.length) {
+        m.hi = Math.round(d.daily.temperature_2m_max[0]);
+        m.lo = Math.round(d.daily.temperature_2m_min[0]);
+        for (var i = 0; i < d.daily.time.length && i < 4; i++) {
+          var parts = d.daily.time[i].split("-");
+          var dd = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          m.days.push({
+            name: i === 0 ? "Today" : DAYS_S[dd.getDay()],
+            hi: Math.round(d.daily.temperature_2m_max[i]),
+            lo: Math.round(d.daily.temperature_2m_min[i]),
+            cond: wxText(d.daily.weather_code[i])
+          });
+        }
+      }
+      ok(m);
+    } catch (e) { fail("parse"); }
+  }, fail);
+}
+function wxFromNWS(ok, fail) {
+  xhrGet("https://api.weather.gov/points/" + LAT + "," + LON, 12000, function (txt) {
+    var fcUrl, hrUrl;
+    try {
+      var p = JSON.parse(txt).properties;
+      fcUrl = p.forecast; hrUrl = p.forecastHourly;
+    } catch (e) { fail("parse"); return; }
+    xhrGet(hrUrl, 12000, function (txt2) {
+      var cur;
+      try {
+        var per = JSON.parse(txt2).properties.periods;
+        if (!per || !per.length) { fail("empty"); return; }
+        cur = per[0];
+      } catch (e2) { fail("parse"); return; }
+      xhrGet(fcUrl, 12000, function (txt3) {
+        try {
+          var periods = JSON.parse(txt3).properties.periods;
+          var m = {
+            temp: Math.round(cur.temperature), cond: cur.shortForecast,
+            feels: Math.round(cur.temperature), hum: null,
+            wind: cur.windSpeed || null, hi: null, lo: null, days: [], source: "weather.gov"
+          };
+          if (cur.relativeHumidity && typeof cur.relativeHumidity.value === "number") {
+            m.hum = Math.round(cur.relativeHumidity.value);
+          }
+          var di = 0;
+          for (var i = 0; i < periods.length && di < 4; i++) {
+            if (!periods[i].isDaytime) continue;
+            var lo = null;
+            if (periods[i + 1] && !periods[i + 1].isDaytime) lo = Math.round(periods[i + 1].temperature);
+            m.days.push({
+              name: di === 0 ? "Today" : periods[i].name.replace(/ Night$/, ""),
+              hi: Math.round(periods[i].temperature), lo: lo === null ? Math.round(periods[i].temperature) : lo,
+              cond: periods[i].shortForecast
+            });
+            di++;
+          }
+          if (m.days.length) { m.hi = m.days[0].hi; m.lo = m.days[0].lo; }
+          /* Tonight's low when the first period is a night period */
+          if (periods.length && !periods[0].isDaytime) m.lo = Math.round(periods[0].temperature);
+          ok(m);
+        } catch (e3) { fail("parse"); }
+      }, fail);
+    }, fail);
+  }, fail);
+}
+function wxFromWttr(ok, fail) {
+  var url = "https://wttr.in/" + LAT + "," + LON + "?format=j1";
+  xhrGet(url, 15000, function (txt) {
+    try {
+      var d = JSON.parse(txt);
+      var c = d.current_condition[0];
+      var m = {
+        temp: Math.round(parseFloat(c.temp_F)), cond: c.weatherDesc[0].value,
+        feels: Math.round(parseFloat(c.FeelsLikeF)), hum: Math.round(parseFloat(c.humidity)),
+        wind: Math.round(parseFloat(c.windspeedMiles)) + " mph",
+        hi: null, lo: null, days: [], source: "wttr.in"
+      };
+      if (d.weather && d.weather.length) {
+        m.hi = Math.round(parseFloat(d.weather[0].maxtempF));
+        m.lo = Math.round(parseFloat(d.weather[0].mintempF));
+        for (var i = 0; i < d.weather.length && i < 4; i++) {
+          var w = d.weather[i];
+          var parts = w.date.split("-");
+          var dd = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          var cond = "—";
+          if (w.hourly && w.hourly.length) {
+            var mid = w.hourly[Math.floor(w.hourly.length / 2)];
+            if (mid && mid.weatherDesc && mid.weatherDesc.length) cond = mid.weatherDesc[0].value;
+          }
+          m.days.push({
+            name: i === 0 ? "Today" : DAYS_S[dd.getDay()],
+            hi: Math.round(parseFloat(w.maxtempF)),
+            lo: Math.round(parseFloat(w.mintempF)),
+            cond: cond
+          });
+        }
+      }
+      ok(m);
+    } catch (e) { fail("parse"); }
+  }, fail);
+}
+var wxTimer = null;
+function wxSchedule(ms) {
+  if (wxTimer) clearTimeout(wxTimer);
+  wxTimer = setTimeout(loadWeather, ms);
+}
+function loadWeather() {
+  var sources = [wxFromOpenMeteo, wxFromNWS, wxFromWttr];
+  var idx = 0;
+  function attempt() {
+    if (idx >= sources.length) {
+      el("wxStatus").innerHTML = "Weather unavailable — retrying in a minute. Check the tablet's Wi-Fi if this stays.";
+      wxSchedule(60000);
+      return;
+    }
+    var src = sources[idx]; idx++;
+    src(function (m) { wxRender(m); wxSchedule(WEATHER_MS); }, function () { attempt(); });
+  }
+  attempt();
+}
+
+/* ---------------- Rotation ---------------- */
+var PANELS = ["panel-clock", "panel-weather", "panel-bio"];
+var current = 0;
+var cycleStart = new Date().getTime();
+
+function showPanel(i, manual) {
+  current = i;
+  cycleStart = new Date().getTime();
+  for (var k = 0; k < PANELS.length; k++) {
+    el(PANELS[k]).className = "panel" + (k === i ? " active" : "");
+    el("dot" + k).className = "dotbtn" + (k === i ? " on" : "");
+  }
+  if (i === 2) renderBio();
+}
+function rotateTick() {
+  var elapsed = new Date().getTime() - cycleStart;
+  var pct = (elapsed / ROTATE_MS) * 100;
+  if (pct >= 100) {
+    showPanel((current + 1) % PANELS.length, false);
+    pct = 0;
+  }
+  el("progressBar").style.width = pct + "%";
+}
+
+/* ---------------- Fit stage height ---------------- */
+function fitStage() {
+  var h = window.innerHeight || 600;
+  el("stage").style.height = (h - 56 - 78) + "px";
+}
+
+/* ---------------- Full screen ----------------
+   Hides Silk's tab strip and address bar. Browsers only allow this
+   from a tap, so the Full screen button asks, and any first tap on
+   the page asks too. While full screen is active the 5-minute
+   reload is deferred so it can't kick the page back out. */
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+            document.mozFullScreenElement || document.msFullscreenElement);
+}
+function goFullscreen() {
+  if (isFullscreen()) return;
+  var d = document.documentElement;
+  try {
+    if (d.requestFullscreen) d.requestFullscreen();
+    else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    else if (d.webkitRequestFullScreen) d.webkitRequestFullScreen();
+    else if (d.mozRequestFullScreen) d.mozRequestFullScreen();
+    else if (d.msRequestFullscreen) d.msRequestFullscreen();
+  } catch (e) {}
+  setTimeout(fitStage, 300);
+}
+function fsChanged() {
+  el("fsBtn").style.display = isFullscreen() ? "none" : "";
+  setTimeout(fitStage, 100);
+}
+
+/* ---------------- Start ---------------- */
+fitStage();
+tickClock();
+renderBio();
+loadWeather();
+setInterval(tickClock, 1000);
+setInterval(rotateTick, 250);
+setInterval(renderBio, 30000);
+setTimeout(function reloadCheck() {
+  if (isFullscreen()) { setTimeout(reloadCheck, 60000); return; }
+  window.location.reload();
+}, RELOAD_MS);
+if (window.addEventListener) {
+  window.addEventListener("resize", fitStage, false);
+  /* First tap anywhere also enters full screen (needs a user gesture). */
+  document.addEventListener("touchstart", function () { goFullscreen(); }, false);
+  document.addEventListener("click", function () { goFullscreen(); }, false);
+  document.addEventListener("fullscreenchange", fsChanged, false);
+  document.addEventListener("webkitfullscreenchange", fsChanged, false);
+  document.addEventListener("mozfullscreenchange", fsChanged, false);
+}
+</script>
+</body>
+</html>
