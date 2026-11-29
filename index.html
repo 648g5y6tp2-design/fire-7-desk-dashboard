@@ -115,23 +115,38 @@
   }
   .dotbtn.on .pip { background: #ffd166; }
   .dotbtn .lbl { position: absolute; left: -9999px; }
-  .ai-links { float: right; }
-  .ai-links a {
-    display: inline-block; min-height: 44px; line-height: 44px;
-    padding: 0 16px; margin-left: 10px;
-    border: 1px solid #39485a; border-radius: 8px;
-    color: #f4f7fa; text-decoration: none; font-size: 17px; font-weight: bold;
-    background: #121a23;
-  }
-  .ai-links a:active { background: #1e2833; }
-  .ai-links .fsbtn {
+  .fs-wrap { float: right; }
+  .fs-wrap .fsbtn {
     display: inline-block; min-height: 44px; line-height: 44px;
     padding: 0 16px; margin-left: 10px; cursor: pointer;
     border: 1px solid #39485a; border-radius: 8px;
     color: #ffd166; font-size: 17px; font-weight: bold;
     background: #121a23; font-family: inherit;
   }
-  .ai-links .fsbtn:active { background: #1e2833; }
+  .fs-wrap .fsbtn:active { background: #1e2833; }
+
+  /* Silver panel */
+  .sv-total { font-size: 118px; line-height: 1.05; font-weight: 200; letter-spacing: -2px; }
+  .sv-spot { font-size: 34px; color: #ffd166; margin-top: 8px; font-weight: 300; }
+  .sv-spot b { font-weight: 700; }
+  .sv-note { font-size: 19px; color: #9fb0c0; margin-top: 14px; }
+  .sv-status { font-size: 16px; color: #71869a; margin-top: 12px; }
+
+  /* Brighton snow panel */
+  .sn-main { overflow: hidden; max-width: 860px; margin: 0 auto; }
+  .sn-temp { float: left; width: 46%; text-align: right; padding-right: 28px; }
+  .sn-temp .big { font-size: 120px; line-height: 1; font-weight: 200; }
+  .sn-temp .cond { font-size: 28px; color: #ffd166; margin-top: 8px; font-weight: 300; }
+  .sn-details { float: left; width: 54%; text-align: left; padding-top: 12px; }
+  .sn-row { font-size: 24px; color: #dbe6f0; padding: 7px 0; border-bottom: 1px solid #1e2833; }
+  .sn-row span { color: #9fb0c0; display: inline-block; width: 168px; font-size: 19px; letter-spacing: 1px; }
+  .sn-row:last-child { border-bottom: none; }
+  .sn-forecast { clear: both; max-width: 860px; margin: 22px auto 0 auto; overflow: hidden; }
+  .sn-day { float: left; width: 25%; padding: 10px 6px; border-top: 2px solid #232c36; }
+  .sn-day .dname { font-size: 18px; letter-spacing: 2px; color: #9fb0c0; font-weight: bold; }
+  .sn-day .dsnow { font-size: 27px; margin-top: 6px; }
+  .sn-day .dtemps { font-size: 19px; color: #8fa6bb; margin-top: 4px; }
+  .sn-status { font-size: 16px; color: #71869a; margin-top: 14px; }
 
   /* ---------- Smaller heights / portrait phones ---------- */
   @media (max-height: 500px) {
@@ -139,6 +154,8 @@
     .clock-time .ampm { font-size: 38px; }
     .clock-date { font-size: 28px; }
     .wx-temp .big { font-size: 92px; }
+    .sn-temp .big { font-size: 84px; }
+    .sv-total { font-size: 84px; }
     .bio-title { font-size: 40px; }
     .panel { padding-top: 16px; }
   }
@@ -149,6 +166,10 @@
     .wx-temp, .wx-details { float: none; width: 100%; text-align: center; padding-right: 0; }
     .wx-row span { width: 110px; text-align: right; padding-right: 10px; }
     .wx-day { width: 50%; }
+    .sn-temp, .sn-details { float: none; width: 100%; text-align: center; padding-right: 0; }
+    .sn-row span { width: 130px; text-align: right; padding-right: 10px; }
+    .sn-day { width: 50%; }
+    .sv-total { font-size: 62px; }
     .bio-title { font-size: 36px; }
     .bio-item { font-size: 21px; }
     .topbar .left { font-size: 12px; letter-spacing: 1px; }
@@ -202,6 +223,34 @@
     <div class="bio-next" id="bioNext"></div>
   </div>
 
+  <!-- 4 · SILVER -->
+  <div class="panel" id="panel-silver">
+    <div class="panel-label">Silver <span class="dotsep">·</span> 15 Troy Oz</div>
+    <div class="sv-total" id="svTotal">—</div>
+    <div class="sv-spot" id="svSpot">Loading silver price…</div>
+    <div class="sv-note">Market value of 15 troy ounces at the daily reference rate</div>
+    <div class="sv-status" id="svStatus"></div>
+  </div>
+
+  <!-- 5 · BRIGHTON SNOW -->
+  <div class="panel" id="panel-snow">
+    <div class="panel-label">Brighton <span class="dotsep">·</span> Snow Report</div>
+    <div class="sn-main">
+      <div class="sn-temp">
+        <div class="big" id="snTemp">--°</div>
+        <div class="cond" id="snCond">Loading snow report…</div>
+      </div>
+      <div class="sn-details">
+        <div class="sn-row"><span>LAST 24 HRS</span><b id="snLast24">—</b></div>
+        <div class="sn-row"><span>NEXT 12 HRS</span><b id="snNext12">—</b></div>
+        <div class="sn-row"><span>NEXT 24 HRS</span><b id="snNext24">—</b></div>
+        <div class="sn-row"><span>TODAY</span><b id="snToday">—</b></div>
+      </div>
+    </div>
+    <div class="sn-forecast" id="snForecast"></div>
+    <div class="sn-status" id="snStatus"></div>
+  </div>
+
 </div>
 
 <div class="bottombar">
@@ -209,11 +258,11 @@
     <button class="dotbtn on" id="dot0" onclick="showPanel(0,true)"><span class="pip"></span><span class="lbl">Clock</span></button>
     <button class="dotbtn" id="dot1" onclick="showPanel(1,true)"><span class="pip"></span><span class="lbl">Weather</span></button>
     <button class="dotbtn" id="dot2" onclick="showPanel(2,true)"><span class="pip"></span><span class="lbl">BIO 160</span></button>
+    <button class="dotbtn" id="dot3" onclick="showPanel(3,true)"><span class="pip"></span><span class="lbl">Silver</span></button>
+    <button class="dotbtn" id="dot4" onclick="showPanel(4,true)"><span class="pip"></span><span class="lbl">Brighton snow</span></button>
   </div>
-  <div class="ai-links">
+  <div class="fs-wrap">
     <button class="fsbtn" id="fsBtn" onclick="goFullscreen()">Full screen</button>
-    <a href="https://muse.ai" target="_blank" rel="noopener">Ask Muse</a>
-    <a href="https://claude.ai" target="_blank" rel="noopener">Ask Claude</a>
   </div>
 </div>
 
@@ -221,13 +270,17 @@
 /* ============================================================
    Fire 7 Desk Dashboard — plain ES5 for Fire OS 5 / Android 5.1
    Rotation: 25s per panel · Weather: 3 sources with fallback, 15 min
+   Silver: daily reference rate, 2 sources with fallback, hourly
+   Brighton snow: Open-Meteo, 15 min
    Full page reload: every 5 min (picks up published edits),
    deferred while full screen is active
    ============================================================ */
 var ROTATE_MS = 25000;
 var RELOAD_MS = 5 * 60 * 1000;
 var WEATHER_MS = 15 * 60 * 1000;
+var SILVER_MS = 60 * 60 * 1000;
 var LAT = 40.314, LON = -112.007;
+var B_LAT = 40.5985, B_LON = -111.5827; /* Brighton Resort, UT */
 
 var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var DAYS_S = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -528,8 +581,154 @@ function loadWeather() {
   attempt();
 }
 
+/* ---------------- Silver ----------------
+   Daily reference rate from the currency-api dataset: usd.xag is
+   troy ounces per 1 USD, so spot USD/oz = 1 / usd.xag. Two mirrors,
+   tried in order; a failed round retries in 60s, a good round
+   refreshes hourly (the rate only changes daily). Last good value
+   stays on screen if a later round fails. */
+var SILVER_URLS = [
+  "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+  "https://latest.currency-api.pages.dev/v1/currencies/usd.json"
+];
+function money(n) {
+  var s = n.toFixed(2);
+  var parts = s.split(".");
+  var whole = parts[0];
+  var out = "";
+  while (whole.length > 3) {
+    out = "," + whole.substring(whole.length - 3) + out;
+    whole = whole.substring(0, whole.length - 3);
+  }
+  return "$" + whole + out + "." + parts[1];
+}
+function svRender(spot) {
+  el("svTotal").innerHTML = money(spot * 15);
+  el("svSpot").innerHTML = "Spot <b>" + money(spot) + "</b> / troy oz";
+  el("svStatus").innerHTML = wxStamp("Silver, daily rate");
+}
+var svTimer = null;
+function svSchedule(ms) {
+  if (svTimer) clearTimeout(svTimer);
+  svTimer = setTimeout(loadSilver, ms);
+}
+function loadSilver() {
+  var idx = 0;
+  function attempt() {
+    if (idx >= SILVER_URLS.length) {
+      el("svStatus").innerHTML = "Silver price unavailable — retrying in a minute. Check the tablet's Wi-Fi if this stays.";
+      svSchedule(60000);
+      return;
+    }
+    var url = SILVER_URLS[idx]; idx++;
+    xhrGet(url, 15000, function (txt) {
+      try {
+        var d = JSON.parse(txt);
+        var xag = d && d.usd ? d.usd.xag : null;
+        if (typeof xag !== "number" || xag <= 0) { attempt(); return; }
+        svRender(1 / xag);
+        svSchedule(SILVER_MS);
+      } catch (e) { attempt(); }
+    }, function () { attempt(); });
+  }
+  attempt();
+}
+
+/* ---------------- Brighton snow ----------------
+   Open-Meteo at Brighton Resort coordinates, snowfall requested in
+   inches. Past 24h and next 12/24h totals come from the hourly
+   snowfall series (past_days=1 gives the trailing day); the strip
+   shows each coming day's snowfall_sum with hi/lo temps. Same
+   retry pattern as the weather panel. */
+function fmtSnow(v) {
+  if (v === null || typeof v !== "number") return "—";
+  if (v < 0.05) return "0 in";
+  return (Math.round(v * 10) / 10) + " in";
+}
+function snRender(m) {
+  el("snTemp").innerHTML = m.temp + "°";
+  el("snCond").innerHTML = m.cond;
+  el("snLast24").innerHTML = fmtSnow(m.last24) + " new snow";
+  el("snNext12").innerHTML = fmtSnow(m.next12) + " expected";
+  el("snNext24").innerHTML = fmtSnow(m.next24) + " expected";
+  el("snToday").innerHTML = fmtSnow(m.today) + " snow · " + m.hi + "° / " + m.lo + "°";
+  var html = "";
+  for (var i = 0; i < m.days.length && i < 4; i++) {
+    var d = m.days[i];
+    html += '<div class="sn-day"><div class="dname">' + d.name.toUpperCase() + '</div>' +
+      '<div class="dsnow">' + fmtSnow(d.snow) + '</div>' +
+      '<div class="dtemps">' + d.hi + '° / ' + d.lo + '°</div></div>';
+  }
+  el("snForecast").innerHTML = html;
+  el("snStatus").innerHTML = wxStamp("Open-Meteo · Brighton Resort");
+}
+var snTimer = null;
+function snSchedule(ms) {
+  if (snTimer) clearTimeout(snTimer);
+  snTimer = setTimeout(loadSnow, ms);
+}
+function loadSnow() {
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + B_LAT + "&longitude=" + B_LON +
+    "&current=temperature_2m,weather_code" +
+    "&hourly=snowfall" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum" +
+    "&temperature_unit=fahrenheit&precipitation_unit=inch" +
+    "&timezone=America%2FDenver&past_days=1&forecast_days=4";
+  xhrGet(url, 12000, function (txt) {
+    try {
+      var d = JSON.parse(txt);
+      var c = d.current;
+      var m = {
+        temp: Math.round(c.temperature_2m), cond: wxText(c.weather_code),
+        last24: null, next12: null, next24: null,
+        today: null, hi: null, lo: null, days: []
+      };
+      if (d.hourly && d.hourly.time && d.hourly.snowfall) {
+        var times = d.hourly.time, snow = d.hourly.snowfall;
+        /* Current hour = last hourly slot at or before "now" */
+        var ci = -1;
+        for (var i = 0; i < times.length; i++) {
+          if (times[i] <= c.time) ci = i; else break;
+        }
+        if (ci >= 0) {
+          var s24 = 0, s12 = 0, sn24 = 0, j, v;
+          for (j = ci - 23; j <= ci; j++) { v = j >= 0 ? snow[j] : null; if (typeof v === "number") s24 += v; }
+          for (j = ci + 1; j <= ci + 12 && j < snow.length; j++) { v = snow[j]; if (typeof v === "number") { s12 += v; sn24 += v; } }
+          for (j = ci + 13; j <= ci + 24 && j < snow.length; j++) { v = snow[j]; if (typeof v === "number") sn24 += v; }
+          m.last24 = s24; m.next12 = s12; m.next24 = sn24;
+        }
+      }
+      if (d.daily && d.daily.time && d.daily.time.length) {
+        /* daily[0] is yesterday (past_days=1); today is index 1 */
+        var off = d.daily.time.length > 4 ? 1 : 0;
+        if (typeof d.daily.snowfall_sum[off] === "number") m.today = d.daily.snowfall_sum[off];
+        m.hi = Math.round(d.daily.temperature_2m_max[off]);
+        m.lo = Math.round(d.daily.temperature_2m_min[off]);
+        for (var k = off; k < d.daily.time.length && m.days.length < 4; k++) {
+          var parts = d.daily.time[k].split("-");
+          var dd = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          m.days.push({
+            name: k === off ? "Today" : DAYS_S[dd.getDay()],
+            snow: d.daily.snowfall_sum[k],
+            hi: Math.round(d.daily.temperature_2m_max[k]),
+            lo: Math.round(d.daily.temperature_2m_min[k])
+          });
+        }
+      }
+      snRender(m);
+      snSchedule(WEATHER_MS);
+    } catch (e) {
+      el("snStatus").innerHTML = "Snow report unavailable — retrying in a minute.";
+      snSchedule(60000);
+    }
+  }, function () {
+    el("snStatus").innerHTML = "Snow report unavailable — retrying in a minute. Check the tablet's Wi-Fi if this stays.";
+    snSchedule(60000);
+  });
+}
+
 /* ---------------- Rotation ---------------- */
-var PANELS = ["panel-clock", "panel-weather", "panel-bio"];
+var PANELS = ["panel-clock", "panel-weather", "panel-bio", "panel-silver", "panel-snow"];
 var current = 0;
 var cycleStart = new Date().getTime();
 
@@ -589,6 +788,8 @@ fitStage();
 tickClock();
 renderBio();
 loadWeather();
+loadSilver();
+loadSnow();
 setInterval(tickClock, 1000);
 setInterval(rotateTick, 250);
 setInterval(renderBio, 30000);
