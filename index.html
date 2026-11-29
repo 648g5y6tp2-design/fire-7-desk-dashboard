@@ -168,19 +168,28 @@
   .dl-list { max-width: 960px; margin: 4px auto 0 auto; text-align: left; overflow: hidden; }
   .dl-item {
     float: left; width: 49%;
-    padding: 6px 11px; margin-bottom: 6px;
+    padding: 5px 10px; margin-bottom: 5px;
     background: #121a23; border: 1px solid #232c36; border-radius: 8px;
     overflow: hidden;
   }
   .dl-item:nth-child(even) { float: right; }
   .dl-item:nth-child(odd) { clear: left; }
-  .dl-item-name { font-size: 19px; font-weight: 600; line-height: 1.15; color: #f4f7fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dl-item-meta { font-size: 15px; color: #dbe6f0; margin-top: 2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dl-item-name { font-size: 18px; font-weight: 600; line-height: 1.12; color: #f4f7fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dl-item-eta { font-size: 22px; font-weight: 800; line-height: 1.15; color: #ffd166; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.2px; }
+  .dl-item-eta .eta-label { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #ffe9a8; vertical-align: 2px; }
+  .dl-item-eta.estimate { font-size: 20px; font-weight: 700; color: #e6c87a; }
+  .dl-item-eta.estimate .eta-label { color: #cbb27a; }
+  .dl-item-meta { font-size: 14px; color: #dbe6f0; margin-top: 1px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dl-item-meta .carrier { color: #ffd166; font-weight: bold; }
   .dl-item-meta .status-delivered { color: #7bd3a8; font-weight: bold; }
   .dl-item-meta .status-out { color: #ffd166; font-weight: bold; }
-  .dl-item-sub { font-size: 14px; color: #9fb0c0; margin-top: 2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dl-item-sub { font-size: 13px; color: #9fb0c0; margin-top: 1px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dl-item-sub b { color: #dbe6f0; font-weight: 600; }
+  .dl-list.many .dl-item { padding: 4px 9px; margin-bottom: 4px; }
+  .dl-list.many .dl-item-name { font-size: 17px; }
+  .dl-list.many .dl-item-eta { font-size: 19px; }
+  .dl-list.many .dl-item-eta.estimate { font-size: 17px; }
+  .dl-list.many .dl-item-eta .eta-label { font-size: 13px; }
   .dl-empty { font-size: 48px; font-weight: 300; line-height: 1.2; color: #dbe6f0; margin-top: 48px; }
   .dl-empty-sub { font-size: 20px; color: #9fb0c0; margin-top: 12px; }
   .dl-status { font-size: 15px; color: #71869a; margin-top: 6px; clear: both; }
@@ -196,10 +205,12 @@
     .sn-temp .big { font-size: 84px; }
     .sv-total { font-size: 84px; }
     .bio-title { font-size: 40px; }
-    .dl-item { padding: 6px 10px; margin-bottom: 6px; }
-    .dl-item-name { font-size: 18px; }
-    .dl-item-meta { font-size: 14px; }
-    .dl-item-sub { font-size: 13px; }
+    .dl-item { padding: 5px 10px; margin-bottom: 5px; }
+    .dl-item-name { font-size: 17px; }
+    .dl-item-eta { font-size: 20px; }
+    .dl-item-eta.estimate { font-size: 18px; }
+    .dl-item-meta { font-size: 13px; }
+    .dl-item-sub { font-size: 12px; }
     .dl-empty { font-size: 38px; margin-top: 24px; }
     .panel { padding-top: 16px; }
   }
@@ -217,9 +228,11 @@
     .bio-title { font-size: 36px; }
     .bio-item { font-size: 21px; }
     .dl-item { float: none; width: auto; clear: none; }
-    .dl-item-name { font-size: 19px; white-space: normal; }
-    .dl-item-meta { font-size: 15px; white-space: normal; }
-    .dl-item-sub { font-size: 14px; white-space: normal; }
+    .dl-item-name { font-size: 18px; white-space: normal; }
+    .dl-item-eta { font-size: 21px; white-space: normal; }
+    .dl-item-eta.estimate { font-size: 19px; }
+    .dl-item-meta { font-size: 14px; white-space: normal; }
+    .dl-item-sub { font-size: 13px; white-space: normal; }
     .dl-empty { font-size: 34px; margin-top: 28px; }
     .topbar .left { font-size: 12px; letter-spacing: 1px; }
     .topbar .right { display: none; }
@@ -976,7 +989,7 @@ function dlRender(data) {
   if (!visible.length) {
     el("dlBody").innerHTML = '<div class="dl-empty">No packages in transit</div>';
   } else {
-    var html = '<div class="dl-list">';
+    var html = '<div class="dl-list' + (visible.length > 8 ? ' many' : '') + '">';
     for (var j = 0; j < visible.length; j++) {
       var q = visible[j];
       var st = q.status ? String(q.status) : "";
@@ -984,9 +997,15 @@ function dlRender(data) {
       var stCls = "";
       if (stLow.indexOf("delivered") !== -1) stCls = ' class="status-delivered"';
       else if (stLow.indexOf("out for delivery") !== -1) stCls = ' class="status-out"';
+      var isDelivered = !!q.delivered_at;
       html += '<div class="dl-item">' +
-        '<div class="dl-item-name">' + escHtml(q.item || "Package") + '</div>' +
-        '<div class="dl-item-meta">' +
+        '<div class="dl-item-name">' + escHtml(q.item || "Package") + '</div>';
+      if (!isDelivered && q.eta) {
+        var etaTxt = String(q.eta);
+        var isEstimate = etaTxt.toLowerCase().indexOf("estimate") !== -1;
+        html += '<div class="dl-item-eta' + (isEstimate ? ' estimate' : '') + '"><span class="eta-label">Arriving&nbsp;</span>' + escHtml(etaTxt) + '</div>';
+      }
+      html += '<div class="dl-item-meta">' +
           (q.carrier ? '<span class="carrier">' + escHtml(q.carrier) + '</span>' + (st ? " · " : "") : "") +
           (st ? '<span' + stCls + '>' + escHtml(st) + '</span>' : "") +
         '</div>';
@@ -997,7 +1016,6 @@ function dlRender(data) {
           sub = "Delivered " + DAYS_S[dd.getDay()] + " " + MONTHS_S[dd.getMonth()] + " " + dd.getDate();
         }
       }
-      if (!sub && q.eta) sub = "Arriving <b>" + escHtml(q.eta) + "</b>";
       if (q.location) {
         if (sub) sub += " · ";
         sub += "Last scan: " + escHtml(q.location);
