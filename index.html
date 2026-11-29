@@ -139,6 +139,9 @@
   .sv-total { font-size: 118px; line-height: 1.05; font-weight: 200; letter-spacing: -2px; }
   .sv-spot { font-size: 34px; color: #ffd166; margin-top: 8px; font-weight: 300; }
   .sv-spot b { font-weight: 700; }
+  .sv-gain { font-size: 42px; margin-top: 10px; font-weight: 600; }
+  .sv-gain.up { color: #35d07f; }
+  .sv-gain.down { color: #ff5252; }
   .sv-note { font-size: 19px; color: #9fb0c0; margin-top: 14px; }
   .sv-status { font-size: 16px; color: #71869a; margin-top: 12px; }
 
@@ -290,6 +293,7 @@
     <div class="panel-label">Silver <span class="dotsep">·</span> 15 Troy Oz</div>
     <div class="sv-total" id="svTotal">—</div>
     <div class="sv-spot" id="svSpot">Loading silver price…</div>
+    <div class="sv-gain" id="svGain"></div>
     <div class="sv-note">Market value of 15 troy ounces at the daily reference rate</div>
     <div class="sv-status" id="svStatus"></div>
   </div>
@@ -690,9 +694,17 @@ function money(n) {
   }
   return "$" + whole + out + "." + parts[1];
 }
+var SV_COST = 671.49; /* total paid for the 15 oz: 451.22 + 220.27 */
 function svRender(spot) {
-  el("svTotal").innerHTML = money(spot * 15);
+  var value = spot * 15;
+  el("svTotal").innerHTML = money(value);
   el("svSpot").innerHTML = "Spot <b>" + money(spot) + "</b> / troy oz";
+  var gain = value - SV_COST;
+  var pct = gain / SV_COST * 100;
+  var sign = gain >= 0 ? "+" : "-";
+  var g = el("svGain");
+  g.innerHTML = sign + money(Math.abs(gain)) + " (" + sign + Math.abs(pct).toFixed(1) + "%)";
+  g.className = "sv-gain " + (gain >= 0 ? "up" : "down");
   el("svStatus").innerHTML = wxStamp("Silver, daily rate");
 }
 var svTimer = null;
