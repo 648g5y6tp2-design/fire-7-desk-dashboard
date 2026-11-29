@@ -147,6 +147,30 @@
   .sn-day .dsnow { font-size: 27px; margin-top: 6px; }
   .sn-day .dtemps { font-size: 19px; color: #8fa6bb; margin-top: 4px; }
   .sn-status { font-size: 16px; color: #71869a; margin-top: 14px; }
+  .sn-extra { font-size: 22px; color: #ffd166; margin-top: 16px; font-weight: 300; }
+  .sn-extra b { font-weight: 700; color: #f4f7fa; }
+  .sn-forecast.ots .sn-day { width: 12.5%; }
+  .sn-forecast.ots .sn-day .dname { font-size: 13px; letter-spacing: 1px; }
+  .sn-forecast.ots .sn-day .dsnow { font-size: 22px; }
+  .sn-forecast.ots .sn-day .dtemps { font-size: 15px; }
+
+  /* Deliveries panel */
+  .dl-list { max-width: 860px; margin: 6px auto 0 auto; text-align: left; }
+  .dl-item {
+    padding: 13px 18px; margin-bottom: 10px;
+    background: #121a23; border: 1px solid #232c36; border-radius: 10px;
+    overflow: hidden;
+  }
+  .dl-item-name { font-size: 32px; font-weight: 600; line-height: 1.15; color: #f4f7fa; }
+  .dl-item-meta { font-size: 21px; color: #dbe6f0; margin-top: 5px; line-height: 1.3; }
+  .dl-item-meta .carrier { color: #ffd166; font-weight: bold; }
+  .dl-item-meta .status-delivered { color: #7bd3a8; font-weight: bold; }
+  .dl-item-meta .status-out { color: #ffd166; font-weight: bold; }
+  .dl-item-sub { font-size: 19px; color: #9fb0c0; margin-top: 3px; line-height: 1.3; }
+  .dl-item-sub b { color: #dbe6f0; font-weight: 600; }
+  .dl-empty { font-size: 48px; font-weight: 300; line-height: 1.2; color: #dbe6f0; margin-top: 48px; }
+  .dl-empty-sub { font-size: 20px; color: #9fb0c0; margin-top: 12px; }
+  .dl-status { font-size: 16px; color: #71869a; margin-top: 12px; }
 
   /* ---------- Smaller heights / portrait phones ---------- */
   @media (max-height: 500px) {
@@ -157,6 +181,9 @@
     .sn-temp .big { font-size: 84px; }
     .sv-total { font-size: 84px; }
     .bio-title { font-size: 40px; }
+    .dl-item-name { font-size: 26px; }
+    .dl-item-meta { font-size: 18px; }
+    .dl-empty { font-size: 38px; margin-top: 24px; }
     .panel { padding-top: 16px; }
   }
   @media (max-width: 640px) {
@@ -172,6 +199,10 @@
     .sv-total { font-size: 62px; }
     .bio-title { font-size: 36px; }
     .bio-item { font-size: 21px; }
+    .dl-item-name { font-size: 24px; }
+    .dl-item-meta { font-size: 18px; }
+    .dl-item-sub { font-size: 16px; }
+    .dl-empty { font-size: 34px; margin-top: 28px; }
     .topbar .left { font-size: 12px; letter-spacing: 1px; }
     .topbar .right { display: none; }
   }
@@ -241,14 +272,24 @@
         <div class="cond" id="snCond">Loading snow report…</div>
       </div>
       <div class="sn-details">
-        <div class="sn-row"><span>LAST 24 HRS</span><b id="snLast24">—</b></div>
-        <div class="sn-row"><span>NEXT 12 HRS</span><b id="snNext12">—</b></div>
-        <div class="sn-row"><span>NEXT 24 HRS</span><b id="snNext24">—</b></div>
-        <div class="sn-row"><span>TODAY</span><b id="snToday">—</b></div>
+        <div class="sn-row"><span id="snLab1">LAST 24 HRS</span><b id="snLast24">—</b></div>
+        <div class="sn-row"><span id="snLab2">NEXT 12 HRS</span><b id="snNext12">—</b></div>
+        <div class="sn-row"><span id="snLab3">NEXT 24 HRS</span><b id="snNext24">—</b></div>
+        <div class="sn-row"><span id="snLab4">TODAY</span><b id="snToday">—</b></div>
       </div>
     </div>
     <div class="sn-forecast" id="snForecast"></div>
+    <div class="sn-extra" id="snExtra"></div>
     <div class="sn-status" id="snStatus"></div>
+  </div>
+
+  <!-- 6 · DELIVERIES -->
+  <div class="panel" id="panel-deliveries">
+    <div class="panel-label">Deliveries <span class="dotsep">·</span> Package Tracking</div>
+    <div id="dlBody">
+      <div class="dl-empty">No packages in transit</div>
+    </div>
+    <div class="dl-status" id="dlStatus"></div>
   </div>
 
 </div>
@@ -260,6 +301,7 @@
     <button class="dotbtn" id="dot2" onclick="showPanel(2,true)"><span class="pip"></span><span class="lbl">BIO 160</span></button>
     <button class="dotbtn" id="dot3" onclick="showPanel(3,true)"><span class="pip"></span><span class="lbl">Silver</span></button>
     <button class="dotbtn" id="dot4" onclick="showPanel(4,true)"><span class="pip"></span><span class="lbl">Brighton snow</span></button>
+    <button class="dotbtn" id="dot5" onclick="showPanel(5,true)"><span class="pip"></span><span class="lbl">Deliveries</span></button>
   </div>
   <div class="fs-wrap">
     <button class="fsbtn" id="fsBtn" onclick="goFullscreen()">Full screen</button>
@@ -271,13 +313,24 @@
    Fire 7 Desk Dashboard — plain ES5 for Fire OS 5 / Android 5.1
    Rotation: 25s per panel · Weather: 3 sources with fallback, 15 min
    Silver: daily reference rate, 2 sources with fallback, hourly
-   Brighton snow: Open-Meteo, 15 min
+   Brighton snow: OnTheSnow via brighton.json beside this page
+   (refreshed from onthesnow.com/utah/brighton-resort/weather
+   every 4 hours by an external process, refetched here every
+   15 min, used only while < ~8h old), with Open-Meteo at
+   Brighton coordinates as fallback, 15 min
+   Deliveries: deliveries.json beside this page (maintained
+   separately, refreshed from email + carrier tracking every
+   4 hours), refetched every 15 min; delivered packages drop
+   off 24 hours after delivery
    Full page reload: every 5 min (picks up published edits),
    deferred while full screen is active
    ============================================================ */
 var ROTATE_MS = 25000;
 var RELOAD_MS = 5 * 60 * 1000;
 var WEATHER_MS = 15 * 60 * 1000;
+var DELIVER_MS = 15 * 60 * 1000;
+var BRIGHTON_MS = 15 * 60 * 1000;
+var BRIGHTON_STALE_MS = 8 * 60 * 60 * 1000;
 var SILVER_MS = 60 * 60 * 1000;
 var LAT = 40.314, LON = -112.007;
 var B_LAT = 40.5985, B_LON = -111.5827; /* Brighton Resort, UT */
@@ -635,17 +688,42 @@ function loadSilver() {
 }
 
 /* ---------------- Brighton snow ----------------
-   Open-Meteo at Brighton Resort coordinates, snowfall requested in
-   inches. Past 24h and next 12/24h totals come from the hourly
-   snowfall series (past_days=1 gives the trailing day); the strip
-   shows each coming day's snowfall_sum with hi/lo temps. Same
-   retry pattern as the weather panel. */
+   Primary source: OnTheSnow, via brighton.json in the same
+   directory as this page (the tablet cannot fetch OnTheSnow
+   directly — no CORS). An external process refreshes that file
+   every 4 hours from
+   https://www.onthesnow.com/utah/brighton-resort/weather
+   Schema: {"updated": "<ISO>", "source": "OnTheSnow",
+   "condition": "Clear", "base_f": 17, "summit_f": 12,
+   "wind_mph": 14, "gusts_mph": 57,
+   "days": [{"label": "Sat Nov 28", "snow_in": 3, "hi_f": 31,
+   "lo_f": 11}, ... up to 8 days],
+   "biggest": {"label": "Sat Dec 05", "snow_in": 9},
+   "total_in": 17, "snow_days": "5 of 8"}.
+   The file is refetched here every 15 min and used only while
+   its "updated" is less than ~8 hours old. If it is missing,
+   fails to load, or is stale, the panel falls back to the
+   original Open-Meteo behaviour below, exactly as before:
+   Open-Meteo at Brighton Resort coordinates, snowfall in
+   inches; past 24h and next 12/24h totals from the hourly
+   snowfall series (past_days=1 gives the trailing day); the
+   strip shows each coming day's snowfall_sum with hi/lo. */
 function fmtSnow(v) {
   if (v === null || typeof v !== "number") return "—";
   if (v < 0.05) return "0 in";
   return (Math.round(v * 10) / 10) + " in";
 }
+var brMode = ""; /* "" | "ots" | "meteo" */
+var brLastOTS = null;
+function snSetLabels(a, b, c, d) {
+  el("snLab1").innerHTML = a;
+  el("snLab2").innerHTML = b;
+  el("snLab3").innerHTML = c;
+  el("snLab4").innerHTML = d;
+}
 function snRender(m) {
+  brMode = "meteo";
+  snSetLabels("LAST 24 HRS", "NEXT 12 HRS", "NEXT 24 HRS", "TODAY");
   el("snTemp").innerHTML = m.temp + "°";
   el("snCond").innerHTML = m.cond;
   el("snLast24").innerHTML = fmtSnow(m.last24) + " new snow";
@@ -659,15 +737,120 @@ function snRender(m) {
       '<div class="dsnow">' + fmtSnow(d.snow) + '</div>' +
       '<div class="dtemps">' + d.hi + '° / ' + d.lo + '°</div></div>';
   }
+  el("snForecast").className = "sn-forecast";
   el("snForecast").innerHTML = html;
+  el("snExtra").innerHTML = "";
   el("snStatus").innerHTML = wxStamp("Open-Meteo · Brighton Resort");
+}
+function brIsFresh(data) {
+  if (!data || !data.updated) return false;
+  var t = new Date(data.updated).getTime();
+  if (isNaN(t)) return false;
+  var age = new Date().getTime() - t;
+  return age < BRIGHTON_STALE_MS && age > -60 * 60 * 1000;
+}
+function brRenderOTS(data) {
+  brMode = "ots";
+  brLastOTS = data;
+  snSetLabels("SUMMIT", "WIND", "GUSTS", "SNOW DAYS");
+  var base = (typeof data.base_f === "number") ? Math.round(data.base_f) : null;
+  var summit = (typeof data.summit_f === "number") ? Math.round(data.summit_f) : null;
+  el("snTemp").innerHTML = (base === null ? "--°" : base + "°");
+  /* Headline reads e.g. "Clear" beside "17° base · 12° summit":
+     the big number is the base temp, the first detail row is
+     the summit temp, and the condition sits under the big temp. */
+  el("snCond").innerHTML = escHtml(data.condition || "—") + (base === null ? "" : " · Base");
+  el("snLast24").innerHTML = (summit === null ? "—" : summit + "° summit");
+  el("snNext12").innerHTML = (typeof data.wind_mph === "number" ? Math.round(data.wind_mph) + " mph" : "—");
+  el("snNext24").innerHTML = (typeof data.gusts_mph === "number" ? Math.round(data.gusts_mph) + " mph" : "—");
+  el("snToday").innerHTML = escHtml(data.snow_days || "—");
+  var html = "";
+  var days = data.days || [];
+  for (var i = 0; i < days.length && i < 8; i++) {
+    var d = days[i];
+    if (!d) continue;
+    var hiLo = "—";
+    if (typeof d.hi_f === "number" && typeof d.lo_f === "number") hiLo = Math.round(d.hi_f) + "° / " + Math.round(d.lo_f) + "°";
+    else if (typeof d.hi_f === "number") hiLo = Math.round(d.hi_f) + "°";
+    else if (typeof d.lo_f === "number") hiLo = Math.round(d.lo_f) + "°";
+    html += '<div class="sn-day"><div class="dname">' + escHtml(d.label || "") + '</div>' +
+      '<div class="dsnow">' + fmtSnow(typeof d.snow_in === "number" ? d.snow_in : null) + '</div>' +
+      '<div class="dtemps">' + hiLo + '</div></div>';
+  }
+  el("snForecast").className = "sn-forecast ots";
+  el("snForecast").innerHTML = html;
+  var extra = "";
+  if (data.biggest && data.biggest.label && typeof data.biggest.snow_in === "number") {
+    extra = "Biggest: <b>" + escHtml(data.biggest.label) + " · " + fmtSnow(data.biggest.snow_in) + "</b>";
+  }
+  if (typeof data.total_in === "number") {
+    if (extra) extra += " · ";
+    extra += "<b>" + fmtSnow(data.total_in) + "</b> over 8 days";
+  }
+  el("snExtra").innerHTML = extra;
+  var chk = fmtChecked(data.updated);
+  el("snStatus").innerHTML = "OnTheSnow · Brighton Resort" + (chk ? " · " + chk : "");
 }
 var snTimer = null;
 function snSchedule(ms) {
   if (snTimer) clearTimeout(snTimer);
   snTimer = setTimeout(loadSnow, ms);
 }
+function snStop() {
+  if (snTimer) { clearTimeout(snTimer); snTimer = null; }
+}
+var brTimer = null;
+function brSchedule(ms) {
+  if (brTimer) clearTimeout(brTimer);
+  brTimer = setTimeout(loadBrighton, ms);
+}
+function brFallback() {
+  /* No usable OnTheSnow file: run the Open-Meteo panel exactly
+     as before. Its own timer keeps it refreshing; the next
+     brighton.json check is already scheduled by the caller. */
+  if (brMode === "ots") brMode = "";
+  loadSnow();
+}
+function loadBrighton() {
+  var url = "brighton.json?t=" + new Date().getTime();
+  xhrGet(url, 12000, function (txt) {
+    try {
+      var d = JSON.parse(txt);
+      if (!d || typeof d !== "object") { throw "bad"; }
+      if (brIsFresh(d)) {
+        snStop();
+        brRenderOTS(d);
+        brSchedule(BRIGHTON_MS);
+      } else {
+        /* Stale (> ~8h old) or undated: do not show it. Keep a
+           fresh-looking last-good OTS panel only if it is still
+           itself fresh; otherwise fall back to Open-Meteo. */
+        if (!(brLastOTS && brIsFresh(brLastOTS) && brMode === "ots")) {
+          brFallback();
+        }
+        brSchedule(BRIGHTON_MS);
+      }
+    } catch (e) {
+      if (brLastOTS && brIsFresh(brLastOTS) && brMode === "ots") {
+        brSchedule(60000);
+      } else {
+        brFallback();
+        brSchedule(BRIGHTON_MS);
+      }
+    }
+  }, function () {
+    /* Missing file / network failure: keep last good OTS data
+       on screen if it is still fresh; otherwise Open-Meteo. */
+    if (brLastOTS && brIsFresh(brLastOTS) && brMode === "ots") {
+      brSchedule(60000);
+    } else {
+      if (brMode !== "meteo") brFallback();
+      brSchedule(BRIGHTON_MS);
+    }
+  });
+}
 function loadSnow() {
+  if (brLastOTS && brIsFresh(brLastOTS) && brMode === "ots") return;
   var url = "https://api.open-meteo.com/v1/forecast?latitude=" + B_LAT + "&longitude=" + B_LON +
     "&current=temperature_2m,weather_code" +
     "&hourly=snowfall" +
@@ -715,20 +898,124 @@ function loadSnow() {
           });
         }
       }
+      if (brLastOTS && brIsFresh(brLastOTS) && brMode === "ots") return;
       snRender(m);
       snSchedule(WEATHER_MS);
     } catch (e) {
+      if (brMode === "ots") return;
       el("snStatus").innerHTML = "Snow report unavailable — retrying in a minute.";
       snSchedule(60000);
     }
   }, function () {
+    if (brMode === "ots") return;
     el("snStatus").innerHTML = "Snow report unavailable — retrying in a minute. Check the tablet's Wi-Fi if this stays.";
     snSchedule(60000);
   });
 }
 
+/* ---------------- Deliveries ----------------
+   Data lives in deliveries.json in the same directory as this
+   page. It is maintained separately (email + carrier tracking
+   numbers rechecked every 4 hours) — this panel only reads it.
+   Format: {"updated": "<ISO>", "packages": [{"item", "carrier",
+   "tracking", "status", "eta", "location", "delivered_at"}]}.
+   A package delivered more than 24 hours ago is pruned here
+   and never rendered. If the file is missing, fails to load,
+   or the pruned list is empty, the panel shows "No packages
+   in transit" — never blank, never an error. Last good data
+   stays on screen if a later fetch fails. */
+function escHtml(s) {
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function fmtChecked(iso) {
+  if (!iso) return "";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  var h = d.getHours(); var ap = h >= 12 ? "PM" : "AM"; var h12 = h % 12; if (h12 === 0) h12 = 12;
+  return "Checked " + h12 + ":" + pad(d.getMinutes()) + " " + ap;
+}
+var dlHasGood = false;
+var dlLastData = null;
+function dlRender(data) {
+  if (data) dlLastData = data;
+  var nowMs = new Date().getTime();
+  var pkgs = (data && data.packages) ? data.packages : [];
+  var visible = [];
+  for (var i = 0; i < pkgs.length; i++) {
+    var p = pkgs[i];
+    if (!p) continue;
+    if (p.delivered_at) {
+      var dt = new Date(p.delivered_at).getTime();
+      if (!isNaN(dt) && (nowMs - dt) > 24 * 60 * 60 * 1000) continue;
+    }
+    visible.push(p);
+  }
+  if (!visible.length) {
+    el("dlBody").innerHTML = '<div class="dl-empty">No packages in transit</div>';
+  } else {
+    var html = '<div class="dl-list">';
+    for (var j = 0; j < visible.length; j++) {
+      var q = visible[j];
+      var st = q.status ? String(q.status) : "";
+      var stLow = st.toLowerCase();
+      var stCls = "";
+      if (stLow.indexOf("delivered") !== -1) stCls = ' class="status-delivered"';
+      else if (stLow.indexOf("out for delivery") !== -1) stCls = ' class="status-out"';
+      html += '<div class="dl-item">' +
+        '<div class="dl-item-name">' + escHtml(q.item || "Package") + '</div>' +
+        '<div class="dl-item-meta">' +
+          (q.carrier ? '<span class="carrier">' + escHtml(q.carrier) + '</span>' + (st ? " · " : "") : "") +
+          (st ? '<span' + stCls + '>' + escHtml(st) + '</span>' : "") +
+        '</div>';
+      var sub = "";
+      if (q.delivered_at) {
+        var dd = new Date(q.delivered_at);
+        if (!isNaN(dd.getTime())) {
+          sub = "Delivered " + DAYS_S[dd.getDay()] + " " + MONTHS_S[dd.getMonth()] + " " + dd.getDate();
+        }
+      }
+      if (!sub && q.eta) sub = "Arriving <b>" + escHtml(q.eta) + "</b>";
+      if (q.location) {
+        if (sub) sub += " · ";
+        sub += "Last scan: " + escHtml(q.location);
+      }
+      if (sub) html += '<div class="dl-item-sub">' + sub + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    el("dlBody").innerHTML = html;
+  }
+  var chk = fmtChecked(data ? data.updated : null);
+  el("dlStatus").innerHTML = chk;
+  dlHasGood = true;
+}
+var dlTimer = null;
+function dlSchedule(ms) {
+  if (dlTimer) clearTimeout(dlTimer);
+  dlTimer = setTimeout(loadDeliveries, ms);
+}
+function loadDeliveries() {
+  var url = "deliveries.json?t=" + new Date().getTime();
+  xhrGet(url, 12000, function (txt) {
+    try {
+      var d = JSON.parse(txt);
+      dlRender(d);
+      dlSchedule(DELIVER_MS);
+    } catch (e) {
+      if (!dlHasGood) dlRender(null);
+      dlSchedule(60000);
+    }
+  }, function () {
+    /* Missing file / network failure: show the empty state if we
+       have never had good data; otherwise keep last good data. */
+    if (!dlHasGood) dlRender(null);
+    dlSchedule(60000);
+  });
+}
+
 /* ---------------- Rotation ---------------- */
-var PANELS = ["panel-clock", "panel-weather", "panel-bio", "panel-silver", "panel-snow"];
+var PANELS = ["panel-clock", "panel-weather", "panel-bio", "panel-silver", "panel-snow", "panel-deliveries"];
 var current = 0;
 var cycleStart = new Date().getTime();
 
@@ -789,10 +1076,13 @@ tickClock();
 renderBio();
 loadWeather();
 loadSilver();
-loadSnow();
+loadBrighton();
+loadDeliveries();
 setInterval(tickClock, 1000);
 setInterval(rotateTick, 250);
 setInterval(renderBio, 30000);
+/* Re-prune delivered packages as the 24-hour window passes */
+setInterval(function () { if (dlLastData) dlRender(dlLastData); }, 60000);
 setTimeout(function reloadCheck() {
   if (isFullscreen()) { setTimeout(reloadCheck, 60000); return; }
   window.location.reload();
